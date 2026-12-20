@@ -129,9 +129,10 @@ async function handler(req, res) {
     paymentMethod
   });
 
-  // Notify merchant webhook (e.g. n8n) when sale is approved
+  // Notify merchant webhook (e.g. n8n) when sale is approved with valid COP amount
   const webhookUrl = String(process.env.ORDER_NOTIFICATION_WEBHOOK_URL || '').trim();
-  if (webhookUrl && eventType === 'SALE_APPROVED') {
+  const hasValidAmount = Number.isFinite(amountTotal) && amountTotal > 0;
+  if (webhookUrl && eventType === 'SALE_APPROVED' && hasValidAmount && currency === 'COP') {
     await notifyOwnerWebhook(webhookUrl, {
       event: 'order.paid',
       provider: 'bold',
@@ -139,8 +140,8 @@ async function handler(req, res) {
       eventId,
       invoice: reference,
       paymentId,
-      amountCop: Number.isFinite(amountTotal) ? amountTotal : 0,
-      currency: currency || 'COP',
+      amountCop: Math.round(amountTotal),
+      currency,
       paymentMethod: paymentMethod || 'Bold',
       eventType
     });

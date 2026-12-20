@@ -769,7 +769,7 @@ function openProduct(id) {
         </div>
 
         <div class="dialog-shipping-pill">
-          ✓ Envíos a toda Colombia · Confirmas disponibilidad y medio de pago por WhatsApp
+          ✓ Pago en línea seguro con Bold (tarjetas, PSE, Nequi) · Envíos a toda Colombia
         </div>
 
         <p class="dialog-description">${escapeHtml(product.descripcion || 'Referencia seleccionada para tu estilo diario.')}</p>
@@ -813,7 +813,7 @@ function openProduct(id) {
           </div>
           <div class="timeline-step">
             <strong>2. Pagas</strong>
-            <span>Addi, Siste o banco</span>
+            <span>Bold en línea o WhatsApp</span>
           </div>
           <div class="timeline-step">
             <strong>3. Recibes</strong>

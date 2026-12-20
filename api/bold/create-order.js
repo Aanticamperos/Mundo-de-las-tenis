@@ -85,8 +85,8 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'No se pudo cargar el catálogo en el servidor.' });
   }
 
-  const verifiedItems = [];
-  let subtotalCop = 0;
+  const MAX_ORDER_TOTAL_COP = 20000000;
+  const mergedMap = new Map();
 
   for (const entry of rawItems) {
     if (!entry || typeof entry !== 'object') {
@@ -100,6 +100,19 @@ module.exports = async function handler(req, res) {
       return res.status(400).json({ error: `Cantidad inválida para la referencia ${id || 'seleccionada'}.` });
     }
 
+    const dedupeKey = `${id}__${size}`;
+    const nextQty = (mergedMap.get(dedupeKey)?.quantity || 0) + qty;
+    if (nextQty > MAX_ITEM_QTY) {
+      return res.status(400).json({ error: `La cantidad máxima por referencia y talla es ${MAX_ITEM_QTY}.` });
+    }
+    mergedMap.set(dedupeKey, { id, size, quantity: nextQty });
+  }
+
+  const verifiedItems = [];
+  let subtotalCop = 0;
+
+  for (const entry of mergedMap.values()) {
+    const { id, size, quantity: qty } = entry;
     const product = catalog.get(id);
     if (!product) {
       return res.status(400).json({ error: `Una de las referencias del carrito ya no existe en el catálogo (${id}).` });
@@ -121,7 +134,7 @@ module.exports = async function handler(req, res) {
     });
   }
 
-  if (subtotalCop <= 0) {
+  if (subtotalCop <= 0 || subtotalCop > MAX_ORDER_TOTAL_COP) {
     return res.status(400).json({ error: 'El total del pedido no es válido.' });
   }
 
