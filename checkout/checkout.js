@@ -111,7 +111,7 @@
     );
     const total = cart.reduce((s, i) => s + priceNumber(i.precio) * (Number(i.quantity) || 1), 0);
     const text = [
-      '¡Hola, Mundo de las Tenis! 👟',
+      '¡Hola, Mundo de las Tenis!',
       '',
       'Quiero finalizar este pedido:',
       lines.join('\n\n'),

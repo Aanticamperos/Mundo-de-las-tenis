@@ -15,10 +15,10 @@
 
   function updateWhatsappLink(info) {
     const lines = [
-      '¡Hola, Mundo de las Tenis! 👟',
+      '¡Hola, Mundo de las Tenis!',
       'Acabo de realizar un pago en línea con Bold:',
-      info.orderId ? `• Pedido: ${info.orderId}` : '',
-      info.statusLabel ? `• Estado: ${info.statusLabel}` : ''
+      info.orderId ? `- Pedido: ${info.orderId}` : '',
+      info.statusLabel ? `- Estado: ${info.statusLabel}` : ''
     ].filter(Boolean);
 
     $('#waConfirmBtn').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
