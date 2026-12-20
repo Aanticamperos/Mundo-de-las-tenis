@@ -58,6 +58,8 @@ module.exports = async function handler(req, res) {
   const xInvoice = sanitizeText(data.x_id_invoice, 60);
   const xTestRequest = String(data.x_test_request || '').trim().toUpperCase();
   const xFranchise = sanitizeText(data.x_franchise, 40);
+  const xReason = sanitizeText(data.x_response_reason_text, 160);
+  const xErrorCode = sanitizeText(data.x_errorcode, 40);
 
   if (!xRefPayco || !xTransactionId || !xAmount || !xCurrencyCode || !xSignature) {
     return res.status(400).json({ error: 'Parámetros de confirmación incompletos' });
@@ -97,6 +99,8 @@ module.exports = async function handler(req, res) {
     amountCop: numericAmount,
     response: xResponse,
     code: xCodResponse,
+    reason: xReason,
+    errorCode: xErrorCode,
     franchise: xFranchise,
     isTest: isIncomingTest
   });

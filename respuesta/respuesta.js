@@ -58,13 +58,14 @@
       const responseText = String(tx.x_response || 'Desconocido');
       const invoice = String(tx.x_id_invoice || sessionStorage.getItem('mdt-last-invoice') || '—');
       const bank = String(tx.x_bank_name || tx.x_franchise || 'ePayco');
+      const reason = String(tx.x_response_reason_text || '').trim();
       const amount = tx.x_amount;
       const date = String(tx.x_transaction_date || '—');
 
       $('#detailsBox').hidden = false;
       $('#detInvoice').textContent = invoice;
       $('#detRef').textContent = String(tx.x_ref_payco || rawRef);
-      $('#detResponse').textContent = responseText;
+      $('#detResponse').textContent = reason && cod !== 1 ? `${responseText} (${reason})` : responseText;
       $('#detBank').textContent = bank;
       $('#detAmount').textContent = peso(amount);
       $('#detDate').textContent = date;
