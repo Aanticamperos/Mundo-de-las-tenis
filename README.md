@@ -38,30 +38,27 @@ La tienda incluye el apartado privado `/gestion-descuentos/` protegido con token
 3. Pulsa **Vista previa** para comprobar cómo queda en la tienda.
 4. Pulsa **Publicar en la tienda** para actualizar `descuentos.json` directamente en GitHub (o descárgalo manualmente si lo prefieres).
 
-## Despliegue en Vercel y pagos con ePayco
+## Despliegue en Vercel y pagos con Bold
 
-La tienda incluye un checkout tipo Shopify en `/checkout/`, comprobante en `/respuesta/` y funciones serverless seguras en `/api/epayco/`.
+La tienda incluye un checkout tipo Shopify en `/checkout/`, comprobante en `/respuesta/` y funciones serverless seguras en `/api/bold/`.
 
 ### 1. Variables de entorno en Vercel
 En **Vercel → Project Settings → Environment Variables** configura los valores de tu archivo `.env.example` (sin subir llaves reales al repositorio):
 
-- `EPAYCO_PUBLIC_KEY` — Tu *Public Key* de ePayco.
-- `EPAYCO_CUST_ID` — Tu `P_CUST_ID_CLIENTE`.
-- `EPAYCO_P_KEY` — Tu `P_KEY` (usada solo en el servidor para validar la firma SHA-256).
-- `EPAYCO_TEST` — `true` para pruebas (sandbox), `false` para cobrar dinero real.
+- `BOLD_API_KEY` — Tu **Llave de identidad** de Bold.
+- `BOLD_SECRET_KEY` — Tu **Llave secreta** de Bold (solo en el servidor; firma el botón con `SHA-256` y valida webhooks con `HMAC-SHA256`).
 - `SITE_URL` — `https://mundodelastenis.online`
 - `SHIPPING_FLAT_COP` — Costo fijo de envío en COP (`0` si es gratis o se coordina aparte).
-- `ORDER_NOTIFICATION_WEBHOOK_URL` *(opcional)* — URL HTTPS (por ejemplo de n8n) para recibir alertas cuando un pago sea **Aceptado**.
+- `ORDER_NOTIFICATION_WEBHOOK_URL` *(opcional)* — URL HTTPS (por ejemplo de n8n) para recibir alertas cuando Bold confirme `SALE_APPROVED`.
 
-### 2. URL de confirmación en ePayco
-En el panel de ePayco configura:
-- **URL de Confirmación (POST):** `https://mundodelastenis.online/api/epayco/confirmation`
-- **URL de Respuesta:** `https://mundodelastenis.online/respuesta/`
+### 2. Webhook en Bold
+En el panel de **Bold → Integraciones → Webhooks** configura:
+- **URL del webhook (POST):** `https://mundodelastenis.online/api/bold/webhook`
 
 ### 3. Seguridad integrada
 - Los precios, tallas, subtotal y total **siempre se recalculan en el servidor** desde `catalogo.csv` + `descuentos.json`.
-- Las llaves secretas (`EPAYCO_CUST_ID`, `EPAYCO_P_KEY`) nunca se exponen al navegador.
-- El webhook `/api/epayco/confirmation` verifica la firma `x_signature` (SHA-256 con comparación en tiempo constante `timingSafeEqual`), moneda `COP` y rechaza transacciones de prueba cuando `EPAYCO_TEST=false`.
+- Firma de integridad **`SHA256(orderId + amount + currency + secretKey)`** calculada en el servidor para impedir manipulación de montos.
+- El webhook `/api/bold/webhook` verifica `x-bold-signature` (`HMAC-SHA256` en Base64 del raw body con `timingSafeEqual`).
 - Cabeceras de seguridad (`HSTS`, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`) en `vercel.json`.
 
 

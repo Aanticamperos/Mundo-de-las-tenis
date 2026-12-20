@@ -180,7 +180,7 @@
       payBtn.textContent = 'Validando pedido en el servidor...';
 
       try {
-        const res = await fetch('/api/epayco/create-order', {
+        const res = await fetch('/api/bold/create-order', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -203,25 +203,21 @@
           renderSummary(cart, payload.order);
         }
 
-        // Save pending invoice reference so response page can show context
+        // Save pending order reference so response page can show context
         try {
-          sessionStorage.setItem('mdt-last-invoice', payload.invoice || '');
+          sessionStorage.setItem('mdt-last-invoice', payload.orderId || '');
         } catch {
           // ignore storage errors
         }
 
-        if (!window.ePayco || !window.ePayco.checkout) {
-          throw new Error('No se pudo cargar la librería de ePayco. Recarga la página o intenta finalizar por WhatsApp.');
+        if (typeof window.BoldCheckout !== 'function') {
+          throw new Error('No se pudo cargar la librería de Bold. Recarga la página o finaliza por WhatsApp.');
         }
 
-        const handler = window.ePayco.checkout.configure({
-          key: payload.publicKey,
-          test: Boolean(payload.test)
-        });
-
-        handler.open(payload.checkoutData);
+        const checkout = new window.BoldCheckout(payload.boldConfig);
+        checkout.open();
       } catch (err) {
-        showError(err.message || 'Ocurrió un error al iniciar el pago con ePayco.');
+        showError(err.message || 'Ocurrió un error al iniciar el pago con Bold.');
       } finally {
         payBtn.disabled = false;
         payBtn.textContent = originalLabel;

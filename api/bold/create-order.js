@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const {
   MAX_CART_ITEMS,
   MAX_ITEM_QTY,
@@ -26,13 +27,13 @@ module.exports = async function handler(req, res) {
     return res.status(403).json({ error: 'Origen no autorizado' });
   }
 
-  const publicKey = String(process.env.EPAYCO_PUBLIC_KEY || '').trim();
-  const isTest = String(process.env.EPAYCO_TEST || 'true').trim().toLowerCase() !== 'false';
+  const apiKey = String(process.env.BOLD_API_KEY || '').trim();
+  const secretKey = String(process.env.BOLD_SECRET_KEY || '').trim();
 
-  if (!publicKey) {
+  if (!apiKey || !secretKey) {
     return res.status(503).json({
-      error: 'La pasarela de pagos aún no tiene configurada la llave pública en Vercel (EPAYCO_PUBLIC_KEY).',
-      code: 'EPAYCO_NOT_CONFIGURED'
+      error: 'La pasarela de pagos Bold aún no tiene configuradas sus llaves en Vercel (BOLD_API_KEY / BOLD_SECRET_KEY).',
+      code: 'BOLD_NOT_CONFIGURED'
     });
   }
 
@@ -126,60 +127,55 @@ module.exports = async function handler(req, res) {
 
   const shippingCop = getShippingFlatCop();
   const totalCop = subtotalCop + shippingCop;
-  const invoice = generateInvoiceId();
+  const orderId = generateInvoiceId();
+  const currency = 'COP';
+  const amount = String(totalCop);
   const siteUrl = getSiteUrl(req);
 
-  const summaryName =
-    verifiedItems.length === 1
-      ? `${verifiedItems[0].quantity}x ${verifiedItems[0].nombre} (Talla ${verifiedItems[0].size})`
-      : `${verifiedItems.reduce((s, i) => s + i.quantity, 0)} pares - Mundo de las Tenis`;
+  // Official Bold integrity signature: SHA256(orderId + amount + currency + secretKey)
+  const integritySignature = crypto
+    .createHash('sha256')
+    .update(`${orderId}${amount}${currency}${secretKey}`, 'utf8')
+    .digest('hex');
 
   const descriptionText = verifiedItems
     .map((item) => `${item.quantity}x ${item.nombre} T${item.size}`)
     .join(', ')
-    .slice(0, 220);
-
-  // Compact metadata in extra fields (ePayco allows extra1..extra3)
-  const extra1 = sanitizeText(`${city}, ${department} - ${address}`, 200);
-  const extra2 = sanitizeText(notes || 'Sin notas', 200);
-  const extra3 = JSON.stringify({
-    items: verifiedItems.map((i) => ({ id: i.id, s: i.size, q: i.quantity, p: i.unitPriceCop }))
-  }).slice(0, 250);
+    .slice(0, 100);
 
   return res.status(200).json({
-    invoice,
-    publicKey,
-    test: isTest,
+    orderId,
     order: {
       items: verifiedItems,
       subtotalCop,
       shippingCop,
       totalCop,
-      currency: 'COP'
+      currency
     },
-    checkoutData: {
-      name: summaryName.slice(0, 120),
-      description: descriptionText || summaryName.slice(0, 120),
-      invoice,
-      currency: 'cop',
-      amount: String(totalCop),
-      tax_base: '0',
-      tax: '0',
-      country: 'co',
-      lang: 'es',
-      external: 'false',
-      confirmation: `${siteUrl}/api/epayco/confirmation`,
-      response: `${siteUrl}/respuesta/`,
-      method_confirmation: 'POST',
-      name_billing: fullName,
-      address_billing: `${address}, ${city}, ${department}`.slice(0, 180),
-      type_doc_billing: docType.toLowerCase(),
-      mobilephone_billing: phone,
-      number_doc_billing: docNumber,
-      email_billing: email,
-      extra1,
-      extra2,
-      extra3
+    boldConfig: {
+      orderId,
+      currency,
+      amount,
+      apiKey,
+      integritySignature,
+      description: descriptionText || 'Pedido Mundo de las Tenis',
+      redirectionUrl: `${siteUrl}/respuesta/`,
+      customerData: JSON.stringify({
+        email,
+        fullName,
+        phone: phone.startsWith('57') ? phone.slice(2) : phone,
+        dialCode: '+57',
+        documentNumber: docNumber,
+        documentType: docType
+      }),
+      billingAddress: JSON.stringify({
+        address,
+        city,
+        state: department,
+        country: 'CO'
+      }),
+      extraData1: sanitizeText(`${city}, ${department} - ${address}`, 120),
+      extraData2: sanitizeText(notes || 'Sin notas', 120)
     }
   });
 };

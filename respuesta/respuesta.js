@@ -5,12 +5,6 @@
     return document.querySelector(selector);
   }
 
-  function peso(value) {
-    const num = Number(value);
-    if (!Number.isFinite(num) || num <= 0) return '—';
-    return '$ ' + Math.round(num).toLocaleString('es-CO');
-  }
-
   function setStatus(kind, badgeText, title, subtitle) {
     const badge = $('#statusBadge');
     badge.className = `rs-badge ${kind}`;
@@ -22,97 +16,106 @@
   function updateWhatsappLink(info) {
     const lines = [
       '¡Hola, Mundo de las Tenis! 👟',
-      'Acabo de realizar un pago en línea con ePayco:',
-      info.invoice ? `• Pedido: ${info.invoice}` : '',
-      info.refPayco ? `• Ref. ePayco: ${info.refPayco}` : '',
-      info.response ? `• Estado: ${info.response}` : '',
-      info.amount ? `• Valor: ${peso(info.amount)}` : ''
+      'Acabo de realizar un pago en línea con Bold:',
+      info.orderId ? `• Pedido: ${info.orderId}` : '',
+      info.statusLabel ? `• Estado: ${info.statusLabel}` : ''
     ].filter(Boolean);
 
     $('#waConfirmBtn').href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`;
   }
 
-  async function init() {
+  function init() {
     const params = new URLSearchParams(window.location.search);
-    const rawRef = (params.get('ref_payco') || '').trim();
+    const rawOrderId = (params.get('bold-order-id') || '').trim();
+    const rawTxStatus = (params.get('bold-tx-status') || '').trim().toLowerCase();
 
-    // Strict allowlist to avoid path traversal / SSRF
-    if (!rawRef || !/^[a-zA-Z0-9_-]{4,64}$/.test(rawRef)) {
-      setStatus(
-        'rs-badge-warn',
-        'Sin referencia',
-        'No encontramos una referencia de pago',
-        'Si acabas de pagar, revisa tu correo electrónico o escríbenos por WhatsApp con tu comprobante.'
-      );
-      return;
+    const safeOrderId = /^[a-zA-Z0-9_-]{4,64}$/.test(rawOrderId)
+      ? rawOrderId
+      : (() => {
+          try {
+            return sessionStorage.getItem('mdt-last-invoice') || '';
+          } catch {
+            return '';
+          }
+        })();
+
+    const statusMap = {
+      approved: {
+        kind: 'rs-badge-ok',
+        badge: 'PAGO APROBADO',
+        title: '¡Gracias por tu compra!',
+        subtitle: 'Tu pago con Bold fue aprobado. Envíanos el resumen por WhatsApp para agilizar el despacho.',
+        label: 'Aprobado',
+        clearCart: true
+      },
+      pending: {
+        kind: 'rs-badge-warn',
+        badge: 'PAGO PENDIENTE',
+        title: 'Tu pago está en validación',
+        subtitle: 'Bold todavía está confirmando la transacción (por ejemplo PSE). Te confirmaremos apenas quede aprobada.',
+        label: 'Pendiente',
+        clearCart: false
+      },
+      processing: {
+        kind: 'rs-badge-warn',
+        badge: 'EN PROCESO',
+        title: 'Estamos procesando tu pago',
+        subtitle: 'En unos instantes recibirás la confirmación de Bold en tu correo.',
+        label: 'En proceso',
+        clearCart: false
+      },
+      rejected: {
+        kind: 'rs-badge-err',
+        badge: 'PAGO RECHAZADO',
+        title: 'La transacción no fue aprobada',
+        subtitle: 'Tu carrito sigue guardado por si deseas intentar con otro medio de pago o finalizar por WhatsApp.',
+        label: 'Rechazado',
+        clearCart: false
+      },
+      failed: {
+        kind: 'rs-badge-err',
+        badge: 'PAGO FALLIDO',
+        title: 'No se pudo completar el pago',
+        subtitle: 'Tu carrito sigue guardado por si deseas intentarlo nuevamente o finalizar por WhatsApp.',
+        label: 'Fallido',
+        clearCart: false
+      },
+      voided: {
+        kind: 'rs-badge-err',
+        badge: 'PAGO ANULADO',
+        title: 'La transacción fue anulada',
+        subtitle: 'Tu carrito sigue guardado por si deseas intentar de nuevo o escribirnos por WhatsApp.',
+        label: 'Anulado',
+        clearCart: false
+      }
+    };
+
+    const info = statusMap[rawTxStatus];
+
+    if (safeOrderId || info) {
+      $('#detailsBox').hidden = false;
+      $('#detOrder').textContent = safeOrderId || '—';
+      $('#detStatus').textContent = info ? info.label : 'En verificación';
     }
 
-    try {
-      const res = await fetch(`https://secure.epayco.co/validation/v1/reference/${encodeURIComponent(rawRef)}`);
-      if (!res.ok) throw new Error('No se pudo consultar la referencia.');
-      const json = await res.json();
-      const tx = json && json.data ? json.data : null;
-      if (!tx) throw new Error('La transacción no devolvió datos.');
-
-      const cod = Number(tx.x_cod_response);
-      const responseText = String(tx.x_response || 'Desconocido');
-      const invoice = String(tx.x_id_invoice || sessionStorage.getItem('mdt-last-invoice') || '—');
-      const bank = String(tx.x_bank_name || tx.x_franchise || 'ePayco');
-      const reason = String(tx.x_response_reason_text || '').trim();
-      const amount = tx.x_amount;
-      const date = String(tx.x_transaction_date || '—');
-
-      $('#detailsBox').hidden = false;
-      $('#detInvoice').textContent = invoice;
-      $('#detRef').textContent = String(tx.x_ref_payco || rawRef);
-      $('#detResponse').textContent = reason && cod !== 1 ? `${responseText} (${reason})` : responseText;
-      $('#detBank').textContent = bank;
-      $('#detAmount').textContent = peso(amount);
-      $('#detDate').textContent = date;
-
-      updateWhatsappLink({
-        invoice,
-        refPayco: tx.x_ref_payco || rawRef,
-        response: responseText,
-        amount
-      });
-
-      if (cod === 1) {
-        // Clear cart only on approved payment
+    if (info) {
+      if (info.clearCart) {
         try {
           localStorage.removeItem('mdt-cart');
         } catch {
           // ignore
         }
-        setStatus(
-          'rs-badge-ok',
-          'PAGO APROBADO',
-          '¡Gracias por tu compra!',
-          'Tu pago fue aprobado. Te recomendamos enviarnos el resumen por WhatsApp para agilizar el despacho.'
-        );
-      } else if (cod === 3) {
-        setStatus(
-          'rs-badge-warn',
-          'PAGO PENDIENTE',
-          'Tu pago está en validación',
-          'ePayco todavía está confirmando la transacción (ej. PSE o efectivo). Te avisaremos en cuanto se apruebe.'
-        );
-      } else {
-        setStatus(
-          'rs-badge-err',
-          'PAGO NO APROBADO',
-          'La transacción no se completó',
-          'Tu carrito sigue guardado por si deseas intentar nuevamente o finalizar por WhatsApp.'
-        );
       }
-    } catch {
+      setStatus(info.kind, info.badge, info.title, info.subtitle);
+      updateWhatsappLink({ orderId: safeOrderId, statusLabel: info.label });
+    } else {
       setStatus(
         'rs-badge-warn',
         'VERIFICACIÓN PENDIENTE',
-        'No pudimos consultar el estado ahora',
-        'Tu referencia fue recibida. Escríbenos por WhatsApp con tu número de referencia para verificarlo de inmediato.'
+        'Recibimos tu solicitud de pago',
+        'Si acabas de pagar, revisa tu correo de Bold o escríbenos por WhatsApp con tu número de pedido.'
       );
-      updateWhatsappLink({ refPayco: rawRef });
+      updateWhatsappLink({ orderId: safeOrderId, statusLabel: '' });
     }
   }
 

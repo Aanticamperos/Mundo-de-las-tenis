@@ -2,10 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
   "functions": {
-    "api/epayco/create-order.js": {
-      "includeFiles": "{catalogo.csv,descuentos.json}"
-    },
-    "api/epayco/confirmation.js": {
+    "api/bold/create-order.js": {
       "includeFiles": "{catalogo.csv,descuentos.json}"
     }
   },
