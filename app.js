@@ -1118,6 +1118,15 @@ function bindEvents() {
     if (event.key === 'Escape') closeAllDrawers();
   });
 
+  const onlineCheckoutBtn = $('#onlineCheckout');
+  if (onlineCheckoutBtn) {
+    onlineCheckoutBtn.addEventListener('click', () => {
+      if (!cart.length) return;
+      saveCart();
+      window.location.href = 'checkout/';
+    });
+  }
+
   $('#whatsappOrder').addEventListener('click', sendOrder);
 
   $('#searchInput').addEventListener('input', (event) => {

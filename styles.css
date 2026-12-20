@@ -2224,6 +2224,18 @@ a {
   color: var(--ink-muted);
 }
 
+.cart-summary .btn-checkout {
+  width: 100%;
+  margin-bottom: 10px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+}
+
+.cart-summary .btn-checkout:hover {
+  background: var(--accent-hover);
+}
+
 .cart-summary .btn-whatsapp {
   width: 100%;
 }

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Estado de tu pago | Mundo de las Tenis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Oswald:wght@600;700&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../checkout/checkout.css" />
+  </head>
+  <body>
+    <header class="co-header">
+      <div class="co-header-inner">
+        <a class="co-brand" href="../" aria-label="Volver a Mundo de las Tenis">
+          <img src="../imagenes/Logo.jpeg" alt="" />
+          <span>MUNDO DE LAS <i>TENIS</i></span>
+        </a>
+        <div class="co-secure-badge">
+          <span>Comprobante de transacción</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="co-main">
+      <div class="rs-wrap">
+        <div class="co-card">
+          <span id="statusBadge" class="rs-badge rs-badge-warn">Consultando...</span>
+          <h1 id="statusTitle" style="margin:0 0 6px;font-family:'Oswald',sans-serif;text-transform:uppercase;">
+            Verificando tu pago con ePayco
+          </h1>
+          <p id="statusSubtitle" style="margin:0;color:#5a606d;font-size:0.92rem;">
+            Por favor espera un momento mientras consultamos el estado de tu transacción.
+          </p>
+
+          <div id="detailsBox" class="rs-details" hidden>
+            <div class="rs-row"><span>Pedido / Factura</span><strong id="detInvoice">—</strong></div>
+            <div class="rs-row"><span>Referencia ePayco</span><strong id="detRef">—</strong></div>
+            <div class="rs-row"><span>Estado</span><strong id="detResponse">—</strong></div>
+            <div class="rs-row"><span>Medio de pago</span><strong id="detBank">—</strong></div>
+            <div class="rs-row"><span>Valor total</span><strong id="detAmount">—</strong></div>
+            <div class="rs-row"><span>Fecha</span><strong id="detDate">—</strong></div>
+          </div>
+
+          <div class="co-actions">
+            <a id="waConfirmBtn" class="co-btn co-btn-whatsapp" href="https://wa.me/573217430829" target="_blank" rel="noreferrer">
+              Confirmar mi pedido por WhatsApp ↗
+            </a>
+            <a class="co-btn co-btn-dark" style="width:100%;" href="../">
+              Volver a la tienda
+            </a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script src="respuesta.js" defer></script>
+  </body>
+</html>

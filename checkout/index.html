@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0a0a0d" />
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <title>Finalizar compra | Mundo de las Tenis</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Oswald:wght@600;700&family=Poppins:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="checkout.css" />
+  </head>
+  <body>
+    <header class="co-header">
+      <div class="co-header-inner">
+        <a class="co-brand" href="../" aria-label="Volver a Mundo de las Tenis">
+          <img src="../imagenes/Logo.jpeg" alt="" />
+          <span>MUNDO DE LAS <i>TENIS</i></span>
+        </a>
+        <div class="co-secure-badge" aria-label="Pago seguro">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="4" y="10" width="16" height="10" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+          </svg>
+          <span>Pago cifrado con ePayco</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="co-main">
+      <div class="co-breadcrumb">
+        <a href="../">← Volver a la tienda</a>
+      </div>
+
+      <div id="emptyCartState" class="co-empty" hidden>
+        <h1>Tu bolsa está vacía</h1>
+        <p>Agrega al menos un par de tenis antes de pasar al checkout.</p>
+        <a class="co-btn co-btn-dark" href="../#catalogo">Explorar catálogo</a>
+      </div>
+
+      <div id="checkoutLayout" class="co-grid" hidden>
+        <section class="co-form-col" aria-label="Datos de envío y pago">
+          <div class="co-title-block">
+            <p class="co-kicker">CHECKOUT SEGURO · COLOMBIA</p>
+            <h1>Finaliza tu pedido</h1>
+            <p class="co-subtitle">
+              Completa tus datos de entrega. Al confirmar, abriremos la pasarela segura de <strong>ePayco</strong> (tarjetas, PSE, efectivo y opciones de crédito habilitadas en tu cuenta).
+            </p>
+          </div>
+
+          <form id="checkoutForm" class="co-form" novalidate>
+            <div class="co-card">
+              <h2>1. Datos de contacto</h2>
+              <div class="co-fields co-fields-2">
+                <label class="co-field co-field-full">
+                  <span>Nombre completo *</span>
+                  <input id="fullName" name="fullName" type="text" autocomplete="name" required placeholder="Ej. Camilo Rodríguez" maxlength="100" />
+                </label>
+
+                <label class="co-field">
+                  <span>Tipo de documento *</span>
+                  <select id="docType" name="docType" required>
+                    <option value="CC" selected>Cédula de ciudadanía (CC)</option>
+                    <option value="CE">Cédula de extranjería (CE)</option>
+                    <option value="TI">Tarjeta de identidad (TI)</option>
+                    <option value="PP">Pasaporte (PP)</option>
+                    <option value="NIT">NIT</option>
+                  </select>
+                </label>
+
+                <label class="co-field">
+                  <span>Número de documento *</span>
+                  <input id="docNumber" name="docNumber" type="text" inputmode="numeric" required placeholder="Ej. 1012345678" maxlength="15" />
+                </label>
+
+                <label class="co-field">
+                  <span>Correo electrónico *</span>
+                  <input id="email" name="email" type="email" autocomplete="email" required placeholder="correo@ejemplo.com" maxlength="120" />
+                </label>
+
+                <label class="co-field">
+                  <span>WhatsApp / Celular *</span>
+                  <input id="phone" name="phone" type="tel" autocomplete="tel" required placeholder="Ej. 3217430829" maxlength="15" />
+                </label>
+              </div>
+            </div>
+
+            <div class="co-card">
+              <h2>2. Dirección de entrega</h2>
+              <div class="co-fields co-fields-2">
+                <label class="co-field">
+                  <span>Departamento *</span>
+                  <input id="department" name="department" type="text" autocomplete="address-level1" required placeholder="Ej. Antioquia" maxlength="60" />
+                </label>
+
+                <label class="co-field">
+                  <span>Ciudad / Municipio *</span>
+                  <input id="city" name="city" type="text" autocomplete="address-level2" required placeholder="Ej. Medellín" maxlength="60" />
+                </label>
+
+                <label class="co-field co-field-full">
+                  <span>Dirección completa (barrio, apto, casa) *</span>
+                  <input id="address" name="address" type="text" autocomplete="street-address" required placeholder="Ej. Calle 10 # 40-25, Apto 302, El Poblado" maxlength="140" />
+                </label>
+
+                <label class="co-field co-field-full">
+                  <span>Notas para el envío (opcional)</span>
+                  <textarea id="notes" name="notes" rows="2" placeholder="Indicaciones adicionales, portería, horario..." maxlength="200"></textarea>
+                </label>
+              </div>
+            </div>
+
+            <div class="co-card">
+              <h2>3. Método de pago</h2>
+              <div class="co-method-box">
+                <div class="co-method-head">
+                  <span class="co-radio-dot" aria-hidden="true"></span>
+                  <div>
+                    <strong>Pago en línea con ePayco</strong>
+                    <small>Tarjetas de crédito/débito, PSE, efectivo y crédito (según activación en ePayco).</small>
+                  </div>
+                </div>
+                <p class="co-method-note">
+                  El valor final siempre se recalcula de forma segura en nuestro servidor antes de abrir la pasarela. No almacenamos datos de tarjetas.
+                </p>
+              </div>
+
+              <div id="checkoutError" class="co-alert co-alert-error" role="alert" hidden></div>
+
+              <div class="co-actions">
+                <button id="payNowBtn" class="co-btn co-btn-accent" type="submit">
+                  Pagar de forma segura con ePayco →
+                </button>
+                <button id="fallbackWhatsappBtn" class="co-btn co-btn-whatsapp" type="button">
+                  Prefiero finalizar por WhatsApp ↗
+                </button>
+              </div>
+
+              <p class="co-legal">
+                Al continuar aceptas nuestros
+                <a href="../terminos-y-condiciones/">Términos y condiciones</a> y la
+                <a href="../politica-de-privacidad/">Política de privacidad</a>.
+              </p>
+            </div>
+          </form>
+        </section>
+
+        <aside class="co-summary-col" aria-label="Resumen de tu pedido">
+          <div class="co-summary-card">
+            <div class="co-summary-head">
+              <h2>Tu pedido</h2>
+              <span id="summaryCount">0 ítems</span>
+            </div>
+
+            <div id="summaryItems" class="co-summary-items"></div>
+
+            <div class="co-totals">
+              <div class="co-total-row">
+                <span>Subtotal</span>
+                <strong id="summarySubtotal">$ 0</strong>
+              </div>
+              <div class="co-total-row">
+                <span>Envío</span>
+                <span id="summaryShipping">Se confirma al crear orden</span>
+              </div>
+              <div class="co-total-row co-total-grand">
+                <span>Total estimado</span>
+                <strong id="summaryTotal">$ 0</strong>
+              </div>
+            </div>
+
+            <div class="co-trust-list">
+              <div>✓ Precios verificados en servidor (COP)</div>
+              <div>✓ Envíos a toda Colombia</div>
+              <div>✓ Soporte directo por WhatsApp: +57 321 743 0829</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <script src="https://checkout.epayco.co/checkout.js" defer></script>
+    <script src="checkout.js" defer></script>
+  </body>
+</html>
